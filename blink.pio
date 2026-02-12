@@ -1,0 +1,30 @@
+;
+; Copyright (c) 2020 Raspberry Pi (Trading) Ltd.
+;
+; SPDX-License-Identifier: BSD-3-Clause
+;
+
+; SET pin 0 should be mapped to your LED GPIO
+
+.program blink
+
+.wrap_target
+    ;pull block
+    out pins,1
+.wrap             ; Blink forever!
+
+
+% c-sdk {
+// this is a raw helper function for use by the user which sets up the GPIO output, and configures the SM to output on a particular pin
+
+void blink_program_init(PIO pio, uint sm, uint offset, uint pin) {
+   pio_gpio_init(pio, pin);
+   pio_sm_set_consecutive_pindirs(pio, sm, pin, 1, true);
+   pio_sm_config c = blink_program_get_default_config(offset);
+   sm_config_set_out_pins(&c, pin, 1);
+   sm_config_set_out_shift(&c, false, true, 32);
+   sm_config_set_fifo_join(&c, PIO_FIFO_JOIN_TX);
+   pio_sm_init(pio, sm, offset, &c);
+   
+}
+%}
